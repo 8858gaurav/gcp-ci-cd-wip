@@ -1,0 +1,111 @@
+project name: gauravmis
+left-anti, update/insert/merge which one is best
+
+-----------------------------------------------------------------------------------
+check the account name, & then set the accout name, & project name
+
+starting points:
+gcloud auth list
+gcloud auth login
+
+gcloud config set account gauravmishra010@gmail.com 
+
+gcloud storage rm -r gs://misgauravbucket
+gcloud storage buckets create gs://misgauravbucket --location=asia-south1
+gcloud storage buckets describe gs://misgauravbucket
+gcloud storage ls
+
+gauravmishra@MacBookAir ~ % gcloud projects list
+PROJECT_ID                      NAME              PROJECT_NUMBER  ENVIRONMENT
+gauravmis                       gauravmis         326109237424
+gauravmis-491405                gauravmis         115290026665
+project-4fe7abf2-2ea8-4917-b5b  My First Project  846955925271
+
+gcloud projects delete gauravmis-491405
+gcloud projects delete project-4fe7abf2-2ea8-4917-b5b
+
+gauravmishra@MacBookAir ~ % gcloud config set project gauravmis   
+Updated property [core/project].
+
+gauravmishra@MacBookAir ~ % gcloud config get-value project
+gauravmis
+
+----------------------------------------------------------------------------------------
+
+placing the input file, & the pyspark code in GCS bucket
+
+step1:
+gcloud storage cp /Users/gauravmishra/Desktop/test_folder/running_folder/emp/file_20240310.json gs://misgauravbucket/input/emp/
+gcloud storage cp /Users/gauravmishra/Desktop/test_folder/running_folder/customers/file_20240310.json gs://misgauravbucket/input/customers/
+gcloud storage cp /Users/gauravmishra/Desktop/test_folder/running_folder/orders/file_20240310.json gs://misgauravbucket/input/orders/
+
+gcloud storage cp /Users/gauravmishra/Desktop/test_folder/running_folder/emp/file_20240311.json gs://misgauravbucket/input/emp/
+gcloud storage cp /Users/gauravmishra/Desktop/test_folder/running_folder/customers/file_20240311.json gs://misgauravbucket/input/customers/
+gcloud storage cp /Users/gauravmishra/Desktop/test_folder/running_folder/orders/file_20240311.json gs://misgauravbucket/input/orders/
+
+gcloud storage cp /Users/gauravmishra/Desktop/test_folder/input_folder/emp_scripts.py gs://misgauravbucket/jobs/
+gcloud storage cp /Users/gauravmishra/Desktop/test_folder/input_folder/customers_scripts.py  gs://misgauravbucket/jobs/
+gcloud storage cp /Users/gauravmishra/Desktop/test_folder/input_folder/orders_scripts.py  gs://misgauravbucket/jobs/
+
+-------------------------------------------------------------------------------------------
+
+step2:
+gcloud iam service-accounts create misgaurav-composer-sa --project gauravmis --display-name='Composer Service Account'
+gcloud iam service-accounts delete misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com --project gauravmis
+
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/composer.worker"
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:326109237424@cloudservices.gserviceaccount.com" --role="roles/editor"
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/dataproc.editor"
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/storage.admin"
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/dataproc.worker"
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/bigquery.dataEditor"
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/bigquery.readSessionUser"
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/bigquery.jobUser"
+gcloud storage buckets add-iam-policy-binding gs://misgauravbucket --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/storage.objectAdmin"
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/storage.objectAdmin"
+
+gcloud projects describe gauravmis --format="value(projectNumber)"
+# 326109237424
+
+gcloud projects get-iam-policy gauravmis --format="table(bindings.members)" | grep cloudservices
+
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:service-326109237424@cloudcomposer-accounts.iam.gserviceaccount.com" --role="roles/composer.ServiceAgentV2Ext"
+gcloud iam service-accounts add-iam-policy-binding misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com --member="serviceAccount:service-326109237424@cloudcomposer-accounts.iam.gserviceaccount.com" --role="roles/iam.serviceAccountUser"
+gcloud iam service-accounts add-iam-policy-binding 326109237424-compute@developer.gserviceaccount.com --member="serviceAccount:service-326109237424@cloudcomposer-accounts.iam.gserviceaccount.com" --role="roles/iam.serviceAccountUser"
+gcloud iam service-accounts add-iam-policy-binding misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/iam.serviceAccountUser"
+gcloud iam service-accounts add-iam-policy-binding misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/iam.serviceAccountUser"
+gcloud iam service-accounts add-iam-policy-binding misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/iam.serviceAccountUser"
+
+# for cloud logging
+gcloud projects add-iam-policy-binding gauravmis  --member="user:gauravmishra010@gmail.com" --role="roles/logging.viewer"
+gcloud projects get-iam-policy gauravmis --flatten="bindings[].members" --format="table(bindings.role)" --filter="bindings.members:gauravmishra010@gmail.com"
+
+step3:
+bq mk --location=asia-south1 gauravmis:misgauravdataset
+bq ls
+bq ls gauravmis:misgauravdataset
+bq ls misgauravdataset
+bq show gauravmis:misgauravdataset
+
+step4:
+gcloud composer environments list --locations=asia-south1
+gcloud composer environments create misgaurav-airflow-env --location=asia-south1 --image-version=composer-2-airflow-2 --service-account=misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com  
+gcloud composer environments update misgaurav-airflow-env --location asia-south1 --triggerer-count 1 --triggerer-cpu 0.5 --triggerer-memory 0.5GB
+gcloud composer environments list --locations=asia-south1
+gcloud composer environments describe misgaurav-ariflow-env --location=asia-south1
+gcloud composer environments describe misgaurav-ariflow-env --location=asia-south1 --format="value(config.dagGcsPrefix)"
+
+
+
+step5:
+gcloud composer environments storage dags import --environment misgaurav-airflow-env --location asia-south1 --source /Users/gauravmishra/Desktop/test_folder/input_folder/pipeline_dag.py
+gcloud storage buckets add-iam-policy-binding gs://asia-south1-misgaurav-airfl-1d441a0c-bucket --member="allUsers" --role="roles/storage.objectViewer"
+
+
+
+
+gcloud compute --project=gauravmis instances get-serial-port-output airflow-dataproc-cluster-v2-w-1 --zone=asia-south1-c --port=1
+gcloud compute --project=gauravmis instances get-serial-port-output airflow-dataproc-cluster-v2-w-1 --zone=asia-south1-c --port=2
+gcloud compute --project=gauravmis instances get-serial-port-output airflow-dataproc-cluster-v2-w-1 --zone=asia-south1-c --port=3
+gcloud compute --project=gauravmis instances get-serial-port-output airflow-dataproc-cluster-v2-w-1 --zone=asia-south1-c --port=4
+
