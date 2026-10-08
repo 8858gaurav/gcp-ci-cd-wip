@@ -64,6 +64,80 @@ gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgau
 gcloud storage buckets add-iam-policy-binding gs://misgauravbucket --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/storage.objectAdmin"
 gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/storage.objectAdmin"
 
+==============================================================
+Here is the corrected and cleaned list, matching each capability to its exact `gcloud` command, formatted as requested:
+
+* **Allow service account to execute tasks and write logs inside Airflow workers:**
+```bash
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/composer.worker"
+
+```
+
+
+* **Allow Google service agent full Editor access to manage backend GCP services:**
+```bash
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:326109237424@cloudservices.gserviceaccount.com" --role="roles/editor"
+
+```
+
+
+* **Allow service account to create, update, and delete Dataproc clusters:**
+```bash
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/dataproc.editor"
+
+```
+
+
+* **Allow service account full administrative access to GCS buckets in the project:**
+```bash
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/storage.admin"
+
+```
+
+
+* **Allow service account to run Spark jobs on Dataproc cluster worker nodes:**
+```bash
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/dataproc.worker"
+
+```
+
+
+* **Allow service account to create, update, insert, and delete BigQuery datasets, tables, and views:**
+```bash
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/bigquery.dataEditor"
+
+```
+
+
+* **Allow service account to read data from BigQuery very fast via the Storage Read API:**
+```bash
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/bigquery.readSessionUser"
+
+```
+
+
+* **Allow service account to submit and execute BigQuery SQL queries:**
+```bash
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/bigquery.jobUser"
+
+```
+
+
+* **Allow service account to create, read, overwrite, and delete objects strictly within the gs://misgauravbucket bucket:**
+```bash
+gcloud storage buckets add-iam-policy-binding gs://misgauravbucket --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/storage.objectAdmin"
+
+```
+
+
+* **Allow service account to create, read, overwrite, and delete objects across all GCS buckets in the project:**
+```bash
+gcloud projects add-iam-policy-binding gauravmis --member="serviceAccount:misgaurav-composer-sa@gauravmis.iam.gserviceaccount.com" --role="roles/storage.objectAdmin"
+
+```
+
+================================================================
+
 gcloud projects describe gauravmis --format="value(projectNumber)"
 # 326109237424
 
