@@ -5,8 +5,8 @@ left-anti, update/insert/merge which one is best
 check the account name, & then set the accout name, & project name
 
 starting points:
-gcloud auth list
 gcloud auth login
+gcloud auth list
 
 gcloud config set account gauravmishra010@gmail.com 
 
