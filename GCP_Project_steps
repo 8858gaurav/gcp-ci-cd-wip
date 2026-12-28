@@ -9,6 +9,7 @@ gcloud auth login
 gcloud auth list
 
 gcloud config set account gauravmishra010@gmail.com 
+gcloud config get account
 
 gcloud storage rm -r gs://misgauravbucket
 gcloud storage buckets create gs://misgauravbucket --location=asia-south1
